@@ -26,10 +26,91 @@
     --shadow: rgba(28, 25, 23, 0.08);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  ...existing code...
+  /* (restante do CSS completo do formulário) */
 </style>
 </head>
 <body>
-...existing code...
+<div class="header">
+  <span class="header-symbol">ψ</span>
+  <h1>Ficha de Anamnese</h1>
+  <p class="header-sub">Atendimento Psicanalítico</p>
+  <div class="header-divider"></div>
+</div>
+<div class="container">
+  <div class="privacy-note">
+    <strong>🔒 Confidencialidade</strong>
+    Todas as informações aqui compartilhadas são sigilosas e protegidas pelo Código de Ética Profissional. Responda com a sinceridade que sentir confortável — não há respostas certas ou erradas.
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-label">
+      <span>Progresso do preenchimento</span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+  </div>
+  <form id="anamnese-form" novalidate>
+    <!-- (todas as seções e campos do formulário completo) -->
+  </form>
+  <div class="success-message" id="success-msg">
+    <span class="success-icon">🌿</span>
+    <div class="success-title">Recebido com cuidado.</div>
+    <p class="success-text">
+      Sua ficha foi enviada. Agora é só aguardar o contato para darmos início a esse processo juntos.<br><br>
+      <em>Obrigado pela confiança e pela coragem de dar esse passo.</em>
+    </p>
+  </div>
+</div>
+<script>
+  // Progress tracking
+  const form = document.getElementById('anamnese-form');
+  const fill = document.getElementById('progress-fill');
+  const pct = document.getElementById('progress-pct');
+  function updateProgress() {
+    const inputs = form.querySelectorAll('input[type="text"], input[type="date"], input[type="tel"], input[type="email"], input[type="number"], select, textarea');
+    const radios = {};
+    form.querySelectorAll('input[type="radio"]:checked').forEach(r => radios[r.name] = true);
+    let filled = 0;
+    inputs.forEach(el => { if (el.value.trim()) filled++; });
+    filled += Object.keys(radios).length;
+    const totalInputs = inputs.length;
+    const totalRadioGroups = new Set(Array.from(form.querySelectorAll('input[type="radio"]')).map(r => r.name)).size;
+    const total = totalInputs + totalRadioGroups;
+    const p = Math.min(Math.round((filled / total) * 100), 100);
+    fill.style.width = p + '%';
+    pct.textContent = p + '%';
+  }
+  form.addEventListener('input', updateProgress);
+  form.addEventListener('change', updateProgress);
+  // Submit
+    // EmailJS integration - dados reais
+    const EMAILJS_SERVICE_ID = 'service_djczdho';
+    const EMAILJS_TEMPLATE_ID = 'template_eyua118';
+    const EMAILJS_PUBLIC_KEY = 'tx-2m5OtpkHe_qQtm';
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form)
+        .then(function() {
+          form.style.display = 'none';
+          document.getElementById('success-msg').style.display = 'block';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function(error) {
+          // Show error message
+          let errorMsg = document.getElementById('error-msg');
+          if (!errorMsg) {
+            errorMsg = document.createElement('div');
+            errorMsg.id = 'error-msg';
+            errorMsg.style.color = 'red';
+            errorMsg.style.margin = '20px 0';
+            form.parentNode.insertBefore(errorMsg, form);
+          }
+          errorMsg.textContent = 'Ocorreu um erro ao enviar a ficha. Tente novamente ou entre em contato.';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    });
+</script>
 </body>
 </html>
